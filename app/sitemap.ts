@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import sitemapDates from "@/lib/sitemap-dates.json";
 import { sectors } from "@/lib/sectors";
+import { getAllPosts } from "@/lib/blog";
 
 // Required for `output: 'export'` — forces Next.js to statically generate
 // the sitemap at build time and emit it to the exported `out/` folder.
@@ -44,13 +45,30 @@ const routes: { path: string; priority: number }[] = [
   { path: "/terms", priority: 0.3 },
 ];
 
+// Blog lastmod comes straight from each post's own `dateModified` frontmatter
+// rather than lib/sitemap-dates.json: that file is generated from git history
+// at commit time, which content/blog/*.mdx hasn't been through yet, and a
+// post's dateModified is already the honest, author-controlled signal.
+const posts = getAllPosts();
+const blogDates: Record<string, Date> = { "/blog": new Date(posts[0]?.dateModified ?? Date.now()) };
+for (const post of posts) blogDates[`/blog/${post.slug}`] = new Date(post.dateModified);
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.map(({ path, priority }) => ({
+  const staticEntries = routes.map(({ path, priority }) => ({
     // Root stays as the bare domain with a trailing slash; every other route
     // gets an explicit trailing slash to match the canonical URL format.
     url: path === "/" ? `${BASE_URL}/` : `${BASE_URL}${path}/`,
     lastModified: lastModifiedFor(path),
-    changeFrequency: "monthly",
+    changeFrequency: "monthly" as const,
     priority,
   }));
+
+  const blogEntries = Object.entries(blogDates).map(([path, lastModified]) => ({
+    url: `${BASE_URL}${path}/`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: path === "/blog" ? 0.8 : 0.7,
+  }));
+
+  return [...staticEntries, ...blogEntries];
 }

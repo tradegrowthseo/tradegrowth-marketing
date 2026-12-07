@@ -68,6 +68,7 @@ const navLinks: NavLink[] = [
   { label: "Pricing", href: "/pricing" },
   { label: "Websites", href: "/websites" },
   { label: "Results", href: "/results" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

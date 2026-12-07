@@ -11,6 +11,7 @@ import FAQ from "@/components/ui/FAQ";
 import { getSector, sectors } from "@/lib/sectors";
 import { builtWebsites } from "@/lib/websites";
 import { guarantees, tierById, tracks, websiteOptions } from "@/lib/pricing";
+import { getRelatedPostsForSector } from "@/lib/blog";
 
 const SITE_URL = "https://tradegrowthseo.com";
 
@@ -78,6 +79,7 @@ export default async function SectorPage({ params }: Params) {
   const related = sector.related
     .map((s) => getSector(s))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
+  const relatedPosts = getRelatedPostsForSector(sector.slug);
   const basic = tierById("basic");
   const standard = tierById("standard");
   const premium = tierById("premium");
@@ -498,6 +500,20 @@ export default async function SectorPage({ params }: Params) {
               </Link>
               .
             </p>
+            {relatedPosts.length > 0 && (
+              <p className="mt-3 text-sm text-[#8a90a0]">
+                Related reading:{" "}
+                {relatedPosts.map((post, i) => (
+                  <span key={post.slug}>
+                    {i > 0 && ", "}
+                    <Link href={`/blog/${post.slug}`} className={LINK}>
+                      {post.title}
+                    </Link>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
           </FadeIn>
         </div>
       </section>

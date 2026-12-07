@@ -20,11 +20,13 @@ import type { Graph, Person, ProfessionalService, WebSite } from "schema-dts";
  * founding dates, review counts or aggregate ratings that aren't substantiated.
  */
 
-const SITE_URL = "https://tradegrowthseo.com";
+export const SITE_URL = "https://tradegrowthseo.com";
 
-const ORGANISATION_ID = `${SITE_URL}/#organisation`;
-const WEBSITE_ID = `${SITE_URL}/#website`;
-const FOUNDER_ID = `${SITE_URL}/#founder`;
+// Exported so other pages (e.g. the blog) can reference the same founder and
+// organisation nodes by @id instead of duplicating their fields.
+export const ORGANISATION_ID = `${SITE_URL}/#organisation`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const FOUNDER_ID = `${SITE_URL}/#founder`;
 
 const organisation: ProfessionalService = {
   "@type": "ProfessionalService",
